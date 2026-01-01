@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title id="TheTitle">Secret Massage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    body {
+        margin: 0;
+        background: #87ceeb;
+        font-family: sans-serif;
+        text-align: center;
+        touch-action: none;
+    }
+    canvas {
+        background: linear-gradient(#63c0e4, #87ceeb);
+        display: block;
+        margin: auto;
+    }
+    .controls {
+        position: fixed;
+        bottom: 10px;
+        width: 100%;
+        display: flex;
+        justify-content: space-around;
+    }
+    button {
+        font-size: 24px;
+        padding: 15px 25px;
+        border-radius: 12px;
+        border: none;
+        background: #fff;
+    }
+    .theLeft{
+        width: 40px;
+        height: 40px;
+    }
+    .theRight{
+        transform: rotate(180deg);
+        width: 40px;
+        height: 40px;
+    }
+        .theUp{
+        transform: rotate(90deg);
+        width: 40px;
+        height: 40px;
+    }
+</style>
+</head>
+
+<body>
+
+<h2 id="TheMsg">XXXXXXXXXXXXX</h2>
+<canvas id="game" width="360" height="500"></canvas>
+
+<div class="controls">
+    <button id="left"><img src="theArrow.png" class="theLeft"></button>
+    <button id="jump"><img src="theArrow.png" class="theUp"></button>
+    <button id="right"><img src="theArrow.png" class="theRight"></button>
+</div>
+
+<script>
+const TheMsg = document.getElementById("TheMsg");
+const TheTitle = document.getElementById("TheTitle");
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {
+    x: 50,
+    y: 380,
+    w: 30,
+    h: 45,
+    vy: 0,
+    onGround: true
+};
+
+let cake = {
+    x: 260,
+    y: 385,
+    collected: false
+};
+
+let gravity = 0.6;
+let gameWon = false;
+
+function drawPlayer() {
+    ctx.fillStyle = "#d62828";
+    ctx.fillRect(player.x, player.y + 15, player.w, 30);
+    ctx.fillStyle = "#ffccaa";
+    ctx.beginPath();
+    ctx.arc(player.x + player.w/2, player.y + 8, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#b11226";
+    ctx.fillRect(player.x - 2, player.y, player.w + 4, 6);
+}
+
+function drawCake() {
+    if (cake.collected) return;
+    ctx.fillStyle = "#f4a261";
+    ctx.fillRect(cake.x, cake.y + 10, 30, 20);
+    ctx.fillStyle = "#ffb4d9";
+    ctx.fillRect(cake.x, cake.y, 30, 12);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(cake.x + 13, cake.y - 12, 4, 12);
+    ctx.fillStyle = "#ff9f1c";
+    ctx.beginPath();
+    ctx.arc(cake.x + 15, cake.y - 14, 4, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function update() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#5aa469";
+    ctx.fillRect(0, 425, canvas.width, 75);
+    player.vy += gravity;
+    player.y += player.vy;
+
+    if (player.y >= 380) {
+        player.y = 380;
+        player.vy = 0;
+        player.onGround = true;
+    }
+    if (
+        !cake.collected &&
+        player.x < cake.x + 30 &&
+        player.x + player.w > cake.x &&
+        player.y < cake.y + 30 &&
+        player.y + player.h > cake.y
+    ) {
+        cake.collected = true;
+        gameWon = true;
+    }
+
+    drawCake();
+    drawPlayer();
+
+    if (gameWon) {
+        ctx.fillStyle = "#000";
+        ctx.font = "22px Arial";
+        ctx.fillText("🎂 Happy Birthday Hameeda! 🎂", 20, 220);
+        ctx.font = "16px Arial";
+        ctx.fillText("كل سنة وانتي طيبة ❤️", 90, 250);
+        TheMsg.textContent = 'كل عام وانتي بخير خلصت الهدية 🙂';
+        TheTitle.textContent = "خلاص اطلعي وش بقى";
+    }
+
+    requestAnimationFrame(update);
+}
+
+update();
+
+left.ontouchstart = () => player.x -= 20;
+right.ontouchstart = () => player.x += 20;
+jump.ontouchstart = () => {
+    if (player.onGround) {
+        player.vy = -12;
+        player.onGround = false;
+    }
+};
+</script>
+
+</body>
+</html>
